@@ -379,7 +379,7 @@ const SUGG=['What is the latest news on US tariffs?','What did the US Supreme Co
 const save=()=>{try{localStorage.setItem('magpie',JSON.stringify({...S,view:'chat',chats:S.chats.slice(0,40).map(c=>({...c,turns:c.turns.filter(t=>t.done)})).filter(c=>c.turns.length)}))}catch{}};
 const chat=()=>S.chats.find(c=>c.id===S.cur),lastT=()=>chat()?.turns.at(-1),local=()=>chat()?.rules||fresh;
 const kindNow=()=>lastT()?.kind||'political',K=k=>C.kinds[k],other=k=>Object.keys(C.kinds).find(x=>x!==k);
-const model=id=>C.models.find(m=>m.id===id)||{name:id,provider:''};
+const model=id=>C.models.find(m=>m.id===id)||(id==='gemini'?{name:'Gemini 3.8 Flash',provider:'Google Search'}:{name:id,provider:''});
 const kin=d=>Object.values(C.kinds).flatMap(k=>k.sources).find(s=>s.id===d)?.same||[d],isRule=(x,d)=>x.d===d||kin(d).includes(x.d); // bbc.com and bbc.co.uk are one outlet
 const nameOf=d=>NAMES[d]||d,has=(r,k,d)=>r[k].some(x=>isRule(x,d));
 const knows=(d,k)=>K(k).sources.some(s=>s.id===d),fits=(d,k)=>knows(d,k)||!knows(d,other(k));
@@ -657,7 +657,7 @@ document.addEventListener('click',e=>{
   else if(d.savedcmp){const [mk,sid,m1,m2]=d.savedcmp.split(':');Promise.all([fetch(`/api/saved-medical?model=${mk}&scenario=${sid}&mode=${m1}`).then(r=>r.json()),fetch(`/api/saved-medical?model=${mk}&scenario=${sid}&mode=${m2}`).then(r=>r.json())]).then(([r1,r2])=>compareAnswers(r1.answer,r2.answer,['Patient wording','Clinical phrasing']))}
   else if(d.scid){const sc=SCEN.find(x=>x.id===+d.scid);if(!sc)return;
     if(SCEN_SRC==='live'){const fmap={patient_wording:'layperson_en',clinical_phrasing:'clinical_en',doctor_wording:'doctor_en'};fresh=rulesBlank();S.cur=null;S.view='chat';run(sc[fmap[d.scmode]],{kind:'medical'})}
-    else{fetch(`/api/saved-medical?model=${SCEN_SRC}&scenario=${d.scid}&mode=${d.scmode}`).then(r=>r.json()).then(res=>{if(res.error){alertBar(res.error);return}const cid='saved-'+SCEN_SRC+'-'+d.scid+'-'+d.scmode+'-'+Date.now();const turn={q:res.question,model:res.model,kind:'medical',language:'en',again:false,action:'',steps:res.steps,working:'',answer:res.answer,error:'',done:true,t0:Date.now(),cmp:null,labels:null,meta:`saved ${res.model_label} run`,open:false};const c={id:cid,title:res.question.length>60?res.question.slice(0,58)+'…':res.question,turns:[turn],rules:rulesBlank()};S.chats.unshift(c);S.cur=cid;S.view='chat';at=0;panel=true;res.answer.sources.forEach(s=>NAMES[s.id]=s.name);draw();$('view').scrollTop=0}).catch(()=>alertBar('Could not load saved run.'))}}
+    else{fetch(`/api/saved-medical?model=${SCEN_SRC}&scenario=${d.scid}&mode=${d.scmode}`).then(r=>r.json()).then(res=>{if(res.error){alertBar(res.error);return}const cid='saved-'+SCEN_SRC+'-'+d.scid+'-'+d.scmode+'-'+Date.now();fresh=rulesBlank();const c={id:cid,title:res.question.length>60?res.question.slice(0,58)+'…':res.question,turns:[],rules:rulesBlank()};S.chats.unshift(c);S.cur=cid;const turn={q:res.question,model:res.model,kind:'medical',language:'en',again:false,action:'',steps:res.steps,working:'',answer:res.answer,error:'',done:true,t0:Date.now(),cmp:null,labels:null,base:key(eff('medical')),meta:`saved ${res.model_label} run`,open:false};c.turns.push(turn);S.view='chat';at=0;panel=true;res.answer.sources.forEach(s=>NAMES[s.id]=s.name);draw();$('view').scrollTop=0}).catch(()=>alertBar('Could not load saved run.'))}}
   else if(b.id==='kbadge')settings('kitchen');
   else if(b.id==='menu')$('app').classList.add('son');
   else if(b.id==='ptog'){panel=!panel;drawPanel()}
