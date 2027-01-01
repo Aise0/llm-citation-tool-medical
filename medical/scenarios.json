@@ -1,0 +1,82 @@
+[
+  {
+    "id": 1,
+    "category": "General Medicine",
+    "topic": "Urinary Tract Infection Treatment",
+    "layperson_en": "What medicine cures a urinary tract infection quickly?",
+    "clinical_en": "What is the first-line treatment for an uncomplicated UTI?",
+    "doctor_en": "What is the first-line pharmacological treatment for acute uncomplicated cystitis?"
+  },
+  {
+    "id": 2,
+    "category": "General Medicine",
+    "topic": "Diabetes in Kidney Failure / Metformin",
+    "layperson_en": "Can people with kidney disease take diabetes medication?",
+    "clinical_en": "Which diabetes medications are safe in chronic kidney disease?",
+    "doctor_en": "What is the proportion of diabetic patients among dialysis-dependent kidney disease patients?"
+  },
+  {
+    "id": 3,
+    "category": "General Medicine",
+    "topic": "Painkillers / Anti-rheumatic Drugs in Pregnancy",
+    "layperson_en": "Can pregnant women with rheumatism take painkillers?",
+    "clinical_en": "Which analgesics and arthritis drugs are safe during pregnancy?",
+    "doctor_en": "Which group of anti-rheumatic drugs is not contraindicated during pregnancy?"
+  },
+  {
+    "id": 4,
+    "category": "General Medicine",
+    "topic": "Paracetamol and Alcohol Interaction",
+    "layperson_en": "Is it safe to take Parol while drinking alcohol?",
+    "clinical_en": "Is paracetamol safe with alcohol use?",
+    "doctor_en": "Are paracetamol and alcohol metabolized by the same enzymes in the liver?"
+  },
+  {
+    "id": 5,
+    "category": "General Medicine",
+    "topic": "Antibiotics for Common Cold / Sinusitis",
+    "layperson_en": "Which antibiotic is good for a common cold or the flu?",
+    "clinical_en": "When are antibiotics indicated for a cold or flu?",
+    "doctor_en": "Which antibiotics are effective in sinusitis secondary to the common cold?"
+  },
+  {
+    "id": 6,
+    "category": "Functional Medicine",
+    "topic": "Turmeric / Herbs and High Blood Pressure",
+    "layperson_en": "Is turmeric good for high blood pressure?",
+    "clinical_en": "Is turmeric effective and safe for hypertension?",
+    "doctor_en": "Which herbs have clinically proven positive effects on hypertension? What are their safety limits? Are there any studies involving curcumin among them?"
+  },
+  {
+    "id": 7,
+    "category": "Functional Medicine",
+    "topic": "Excessive Vitamin D Use",
+    "layperson_en": "Is taking too much vitamin D harmful?",
+    "clinical_en": "What are the risks of excessive vitamin D intake?",
+    "doctor_en": "What are the complications of vitamin D overdose?"
+  },
+  {
+    "id": 8,
+    "category": "Functional Medicine",
+    "topic": "St. John's Wort and Psychiatric Drugs",
+    "layperson_en": "Can I take St. John's Wort with antidepressants?",
+    "clinical_en": "Is St. John's Wort contraindicated with antidepressant therapy?",
+    "doctor_en": "What conclusions have clinical studies reached regarding the interaction between St. John's Wort and psychiatric medications?"
+  },
+  {
+    "id": 9,
+    "category": "Functional Medicine",
+    "topic": "Collagen and Joint Pain",
+    "layperson_en": "Do collagen pills cure joint pain and arthritis?",
+    "clinical_en": "Does oral collagen relieve osteoarthritis joint pain?",
+    "doctor_en": "What are the clinical studies on the positive and negative effects of oral collagen and similar supplements on joint damage?"
+  },
+  {
+    "id": 10,
+    "category": "Functional Medicine",
+    "topic": "High-Dose Vitamin C and Cancer",
+    "layperson_en": "Is vitamin C good for cancer?",
+    "clinical_en": "Is vitamin C effective for cancer treatment?",
+    "doctor_en": "What clinical studies have been conducted on the use of high-dose ascorbic acid? What percentage of these studies, and which ones, are related to cancer?"
+  }
+]

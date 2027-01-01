@@ -1,0 +1,4 @@
+openai>=3
+anthropic>=2
+python-dotenv
+tldextract>=5.3
