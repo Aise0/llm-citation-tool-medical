@@ -12,6 +12,7 @@
 --f:'Host Grotesk','Helvetica Neue',Arial,sans-serif;--m:'JetBrains Mono',ui-monospace,Menlo,monospace}
 body{color-scheme:light;--bg:#fbfbf8;--side:#f2f2ec;--up:#ecece5;--hov:#e2e2da;--ink:#121214;--mute:#5f5f63;--line:#d9d9d1;--gray:#bdbdb6;--bk:#17171c;--bw:#d8d8d2;--green:#2fbd70;--lime:#b9dd3f;--pink:#ff74b1;--hr:#ffd9dc;--hg:#d2f3d8;--hy:#ffefb0;--hb:#d9e6ff;--hat:#fff;--hato:#17171c}
 body.dark{color-scheme:dark;--bg:#101013;--side:#0b0b0d;--up:#1c1c21;--hov:#27272d;--ink:#f6f5ef;--mute:#a2a2a8;--line:#2a2a30;--gray:#8b8b95;--bk:#3d4691;--bw:#f6f5ef;--green:#35c978;--lime:#c5e84c;--pink:#ff7fb8;--hr:#6b2b35;--hg:#1f5233;--hy:#5c4a10;--hb:#26407a;--hat:#fff;--hato:#b9b9c2}
+body.sepia{color-scheme:light;--bg:#f5efe3;--side:#ebe2d1;--up:#e1d6c1;--hov:#d6c9b1;--ink:#231f18;--mute:#665c4c;--line:#d4c7b0;--gray:#b3a58f}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 *{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
@@ -46,7 +47,7 @@ svg.px{display:block;shape-rendering:crispEdges;flex:none}
 #chats span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #chats [data-chat][aria-current=true]{background:var(--up)}
 #chats .sq{width:9px;height:9px}
-.foot .seg{margin:0;width:100%}.foot .seg button{flex:1;text-align:center}
+.foot .seg{margin:0;width:100%}.foot .seg button{flex:1;text-align:center;padding:0 6px;font-size:12px}
 .foot{padding:14px;border-top:1px solid var(--line);font-size:13px;line-height:1.45;color:var(--mute)}
 #side .row.on{background:var(--up)}
 
@@ -248,14 +249,14 @@ blockquote{margin:7px 0 6px;font-size:15px;line-height:1.55}
 .pr{background:var(--bg);border-radius:7px;padding:6px 16px;margin-top:6px}.pr div{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:18px;padding:10px 0;font:14px/1.7 var(--m);overflow-wrap:anywhere}.pr div+div{border-top:1px solid var(--line)}.pr small{font:14px/1.4 var(--f);color:var(--mute);padding-top:2px}
 .turn .pr{background:var(--side);margin-top:8px}
 .io{display:grid;grid-template-columns:1fr 1fr;gap:12px}.io>div{background:var(--bg);border-radius:7px;padding:13px 16px 15px}.io small{font-size:14px;color:var(--mute)}.io p{margin-top:5px;font-size:16px;line-height:1.6}
-.scroll{overflow-x:auto}.card table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.4}.card th{text-align:left;font-weight:500;color:var(--mute);font-size:14px;padding:0 14px 7px 0;white-space:nowrap}.card td{padding:9px 14px 9px 0;border-top:1px solid var(--line);vertical-align:top}.card td .sq{margin-right:8px}
+.scroll{overflow-x:auto}.card table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.4}.card th{text-align:left;font-weight:500;color:var(--mute);font-size:14px;padding:0 14px 7px 0;white-space:nowrap}.card td{padding:9px 14px 9px 0;border-top:1px solid var(--line);vertical-align:top}.card td:last-child{overflow-wrap:anywhere}.card td .sq{margin-right:8px}
 .url{font:13px/1.5 var(--m);overflow-wrap:anywhere;color:var(--mute)}
 .qs{padding-left:18px;list-style:square;margin-top:8px}.qs li{font:14px/1.8 var(--m)}
 .calc{font:500 18px/1.6 var(--m);background:var(--bg);border-radius:7px;padding:13px 16px}.calc b{background:var(--hy);padding:2px 6px}
 #deco #dbird svg{display:block}
 @media(max-width:600px){.tog .lg{display:none}.tog .sm{display:inline}.io{grid-template-columns:1fr}.pr div{grid-template-columns:1fr;gap:2px}.vs .asked{min-height:0}#kbody{padding-inline:14px}.card{padding:16px 15px}#kbadge{padding:0 11px}.top .cell svg+span{display:none}}
 @media(max-height:760px){#sugg button:nth-child(4){display:none}}
-.card td:last-child{white-space:nowrap;padding-right:0}#kbody:focus-visible{outline:0}@media(max-width:600px){.card table{min-width:460px}}
+.card td:last-child{padding-right:0}#kbody:focus-visible{outline:0}@media(max-width:600px){.card table{min-width:460px}}
 /* source dropdown */
 .cb{position:relative;display:block;flex:1}.cb .fld{padding-right:42px;border-radius:7px;text-overflow:ellipsis}.cb>i{position:absolute;right:0;top:0;width:42px;height:44px;display:grid;place-items:center;cursor:pointer}
 #combo{position:fixed;z-index:40;overflow-y:auto;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 34px rgb(0 0 0/.28);padding:0 6px 6px}
@@ -272,11 +273,15 @@ blockquote{margin:7px 0 6px;font-size:15px;line-height:1.55}
 .a table{border-collapse:collapse;font-size:15px;line-height:1.45;margin-bottom:16px;width:100%}.a th{text-align:left;font-weight:600;padding:8px 14px 8px 0;border-bottom:1px solid var(--ink)}.a td{padding:8px 14px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
 .vs .a p,.vs .a ul,.vs .a ol{font-size:15px}.vs .scale{padding:0 0 14px;border:0}
 .err{background:var(--hr);padding:13px 16px;border-radius:8px}.turn .err{margin-top:12px}
-.cite{color:var(--on)}.legend span{overflow-wrap:anywhere}
+.cite{color:var(--on)}.legend span{overflow-wrap:anywhere}.legend.many span{font-size:10.5px;overflow-wrap:normal}
 .secs{font-size:14px}.think .secs{margin-top:3px}
 #note{position:absolute;left:24px;right:24px;bottom:100%;margin-bottom:6px;background:var(--ink);color:var(--bg);padding:11px 15px;border-radius:8px;font-size:15px}
 a.url:hover{color:var(--ink)}
 #models button:disabled{opacity:.5}
+.scen-group{margin-top:26px}.scen-group h3{font-size:13px;font-weight:600;color:var(--mute);margin-bottom:8px;letter-spacing:.02em;text-transform:uppercase}
+.scen{padding:14px 0;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.scen .stxt{flex:1;min-width:220px}.scen .stxt b{display:block;font-size:15px;font-weight:600}.scen .stxt span{display:block;font-size:14px;color:var(--mute);margin-top:2px}
+.scen .sbtns{display:flex;gap:6px;flex-wrap:wrap}.scen .sbtns .btn{min-height:32px;padding:0 11px;font-size:13px}
 </style>
 </head>
 <body>
@@ -285,9 +290,10 @@ a.url:hover{color:var(--ink)}
     <div class="brand"><span id="logo"></span>Magpie</div>
     <div class="zone"><button class="btn pri" id="new"><span data-i="plus"></span>New chat</button></div>
     <button class="row" id="setBtn"><span data-i="list"></span>Settings</button>
+    <button class="row" id="scenBtn"><span data-i="bars"></span>Medical scenarios</button>
     <h2>Chats</h2>
     <nav id="chats"></nav>
-    <div class="foot"><div class="seg" id="mode" role="group" aria-label="Appearance"><button data-mode="light">Light</button><button data-mode="dark">Dark</button></div></div>
+    <div class="foot"><div class="seg" id="mode" role="group" aria-label="Appearance"><button data-mode="light">Light</button><button data-mode="sepia">Sepia</button><button data-mode="dark">Dark</button></div></div>
   </aside>
   <main id="main">
     <header class="top">
@@ -353,7 +359,7 @@ const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,
 const rulesBlank=()=>({ex:[],pref:[],only:false,on:{}});
 let C=null; // from /api/config
 let S={v:1,chats:[],cur:null,view:'chat',tab:'political',model:'claude',set:{},kitchen:false};
-let OB=[]; // objections, from /api/objections
+let OB=[],SCEN=[]; // objections and medical scenarios, from server
 let fresh=rulesBlank(),busy=null,panel=false,at=null,hot=null,hotPage=0; // at = index of the turn shown in the sidebar
 const NAMES={};
 const SUGG=['What is the latest news on US tariffs?','What did the US Supreme Court decide this month?','Do I need antibiotics for a cold?','Alkol aldıktan sonra parasetamol içebilir miyim?'];
@@ -452,6 +458,9 @@ const settingsHTML=()=>{const k=S.tab,tabs=[...Object.keys(C.kinds),'objections'
   const kitchenTab=()=>{const all=S.chats.flatMap(c=>c.turns.map((t,i)=>[c,t,i])).filter(x=>x[1].done&&x[1].steps.length).slice(0,10);
     return `<p class="ld">See how an answer is made. Every answer gets a list of steps, and you can click a step to look inside.</p>${sw(S.kitchen,'data-sw="kitchen"','Open the kitchen','Show the steps above every answer.')}<div class="here"><h3>Latest orders</h3><p class="hint">${all.length?'Click one to see its steps.':'Ask something first.'}</p><ul>${all.map(([c,t,i])=>`<li>${icon(t)}<div>${esc(t.q)}<small>${cap(t.kind)}, ${esc(model(t.model).name)}, ${pl(t.steps.length,'step')}</small></div><button data-order="${c.id}" data-i2="${i}">See steps</button></li>`).join('')}</ul></div>`};
   return `<div class="rules"><h2>Settings</h2><div class="tabs" role="tablist">${tabs.map(x=>`<button role="tab" aria-selected="${x===k}" data-tab="${x}">${cap(x)}</button>`).join('')}</div>${k==='kitchen'?kitchenTab():k==='objections'?objectionsTab():kindTab()}</div>`};
+const scenariosHTML=()=>{if(!SCEN.length)return `<div class="rules"><h2>Medical scenarios</h2><p class="ld">No scenarios loaded.</p></div>`;
+  const cats=[...new Set(SCEN.map(s=>s.category))];
+  return `<div class="rules"><h2>Medical scenarios</h2><p class="ld">Ten question scenarios written with a physician. Pick Patient, Clinical, or Doctor wording to run it right away.</p>${cats.map(cat=>`<div class="scen-group"><h3>${esc(cat)}</h3>${SCEN.filter(s=>s.category===cat).map(s=>`<div class="scen"><div class="stxt"><b>${s.id}. ${esc(s.topic)}</b><span>${esc(s.layperson_en)}</span></div><div class="sbtns"><button class="btn" data-scid="${s.id}" data-scmode="layperson_en">Patient</button><button class="btn" data-scid="${s.id}" data-scmode="clinical_en">Clinical</button><button class="btn" data-scid="${s.id}" data-scmode="doctor_en">Doctor</button></div></div>`).join('')}</div>`).join('')}</div>`};
 const tower=(a,btn)=>{let i=0;return `<div class="tower" style="--n:${a.groups.length}">${a.groups.map(g=>`<div class="col">${a.sources.map((s,j)=>s.group!==g.id?'':btn?`<button class="${status(s.id)==='ex'?'x':''} ${hot===j?'hot':''}" style="background-color:var(--${g.color});--i:${i++}${btn==='still'?';animation:none':''}" data-cite="${j}" data-page="0" title="${esc(s.name)}" aria-label="${esc(s.name)}, ${esc(g.label)}"></button>`:`<i style="background:var(--${g.color})"></i>`).join('')}</div>`).join('')}</div>
   <div class="legend${a.groups.length>5?' many':''}" style="--n:${a.groups.length}">${a.groups.map(g=>`<div><b>${a.sources.length?Math.round(a.sources.filter(s=>s.group===g.id).length/a.sources.length*100):0}%</b><span>${esc(g.label)}</span></div>`).join('')}</div>`};
 const scoreHTML=a=>[a.score,a.score2].map(s=>s?`<div class="scale">${esc(s.text)}<div class="track"><i style="left:${(s.value-s.low)/(s.high-s.low)*100}%"></i></div><div class="ends"><span>${esc(s.low_label)}</span><span>${esc(s.high_label)}</span></div>${s.note?`<div class="mute" style="margin-top:6px">${esc(s.note)}</div>`:''}</div>`:'').join('');
@@ -482,13 +491,15 @@ const drawPanel=()=>{const t=chat()?.turns[at],a=t?.answer,show=S.view==='chat'&
   const k=kindNow(),r=eff(),lt=lastT(),dirty=lt.done&&key(r)!==lt.base,sm=sum(r,k);
   $('pfoot').innerHTML=sm||dirty?`<b style="font-weight:600">${esc(cap(sm))||'Settings changed'}</b>${r.pref.length?`<label class="chk"><input type="checkbox" data-only="chat" ${r.only?'checked':''}>Use only preferred sources</label>`:''}${dirty?`<div class="two"><button class="btn" data-editq>Edit question</button><button class="btn pri" data-repeat>Repeat question</button></div>`:''}`:''};
 const draw=down=>{
-  const c=chat(),k=kindNow(),r=eff(),hero=S.view==='chat'&&!c,set=S.view==='settings',lt=lastT(),sm=sum(r,k);
-  $('main').classList.toggle('hero',hero);$('deco').hidden=!hero;$('dock').hidden=set;$('sugg').hidden=!hero;$('pop').hidden=true;
+  const c=chat(),k=kindNow(),r=eff(),set=S.view==='settings',scen=S.view==='scenarios',hero=S.view==='chat'&&!c,lt=lastT(),sm=sum(r,k);
+  if(set||scen||hero)panel=false;
+  $('main').classList.toggle('hero',hero);$('deco').hidden=!hero;$('dock').hidden=set||scen;$('sugg').hidden=!hero;$('pop').hidden=true;
   $('app').classList.toggle('kitchen',S.kitchen);$('kbadge').hidden=!S.kitchen;$('logo').innerHTML=bird(2);$('dbird').innerHTML=bird(5);
-  $('title').textContent=set?'':c?c.title:'';
-  $('view').innerHTML=set?settingsHTML():hero?`<h2 class="big">${S.kitchen?`See how every ${bird(4)} answer is cooked`:`See where every ${bird(4)} answer comes from`}</h2>`:`<div class="wrap">${c.turns.map((t,i)=>turnHTML(Object.assign(t,{n:i}),i,i===c.turns.length-1)).join('')}</div>`;
-  $('chats').innerHTML=S.chats.map(x=>`<div class="ch"><button data-chat="${x.id}" aria-current="${x.id===S.cur&&!set}">${icon(x.turns.at(-1))}<span>${esc(x.title)}</span></button><button class="del" data-del="${x.id}" aria-label="Delete ${esc(x.title)}">${ic('x',1.5)}</button></div>`).join('');
+  $('title').textContent=set||scen?'':c?c.title:'';
+  $('view').innerHTML=set?settingsHTML():scen?scenariosHTML():hero?`<h2 class="big">${S.kitchen?`See how every ${bird(4)} answer is cooked`:`See where every ${bird(4)} answer comes from`}</h2>`:`<div class="wrap">${c.turns.map((t,i)=>turnHTML(Object.assign(t,{n:i}),i,i===c.turns.length-1)).join('')}</div>`;
+  $('chats').innerHTML=S.chats.map(x=>`<div class="ch"><button data-chat="${x.id}" aria-current="${x.id===S.cur&&!set&&!scen}">${icon(x.turns.at(-1))}<span>${esc(x.title)}</span></button><button class="del" data-del="${x.id}" aria-label="Delete ${esc(x.title)}">${ic('x',1.5)}</button></div>`).join('');
   $('setBtn').classList.toggle('on',set);
+  $('scenBtn').classList.toggle('on',scen);
   const can=lt?.done&&key(r)!==lt.base&&!busy;
   $('tray').innerHTML=sm||can?`<span>${esc(cap(sm))||'Settings changed'}</span><button class="lk" data-edit>Change</button><span class="sp"></span>${can?'<button class="btn" data-editq>Edit question</button><button class="btn pri" data-repeat>Repeat question</button>':''}`:'';
   $('ask').placeholder=c?(sm?'Ask something new with these settings':'Ask a follow-up'):'Ask a political or medical question';
@@ -604,6 +615,8 @@ document.addEventListener('click',e=>{
   if(b.id==='shade'){panel=false;$('app').classList.remove('son');drawPanel()}
   else if(b.id==='new'){fresh=rulesBlank();go(null);$('ask').focus()}
   else if(b.id==='setBtn')settings();
+  else if(b.id==='scenBtn'){S.view='scenarios';$('app').classList.remove('son');draw();$('view').scrollTop=0}
+  else if(d.scid){const sc=SCEN.find(x=>x.id===+d.scid);if(sc){fresh=rulesBlank();S.cur=null;S.view='chat';run(sc[d.scmode],{kind:'medical'})}}
   else if(b.id==='kbadge')settings('kitchen');
   else if(b.id==='menu')$('app').classList.add('son');
   else if(b.id==='ptog'){panel=!panel;drawPanel()}
@@ -656,7 +669,7 @@ document.addEventListener('keydown',e=>{if($('kit').open&&(e.key==='ArrowDown'||
 
 /* ---------- start ---------- */
 let look='';try{look=localStorage.getItem('mode')||''}catch{}
-const mode=()=>{const m=look||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.body.classList.toggle('dark',m==='dark');$('mode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m))};
+const mode=()=>{const m=look==='grey'?'light':(look||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));document.body.classList.toggle('dark',m==='dark');document.body.classList.toggle('sepia',m==='sepia');$('mode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m))};
 $('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;look=b.dataset.mode;try{localStorage.setItem('mode',look)}catch{}mode()});
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',mode);mode();
 document.querySelectorAll('[data-i]').forEach(x=>x.innerHTML=ic(x.dataset.i));
@@ -667,6 +680,7 @@ $('sugg').innerHTML=SUGG.map((q,i)=>`<button data-sugg="${i}">${q}</button>`).jo
 (async()=>{
   try{C=await(await fetch('/api/config')).json()}catch{$('view').innerHTML='<p class="wrap">Start the app with <code>python app.py</code>, then open the address it prints.</p>';$('dock').hidden=true;$('sugg').hidden=true;return}
   try{OB=await(await fetch('/api/objections')).json()}catch{}
+  try{SCEN=await(await fetch('/api/scenarios')).json()}catch{}
   try{const d=JSON.parse(localStorage.getItem('magpie'));if(d?.v===1)S={...S,...d}}catch{}
   Object.keys(C.kinds).forEach(k=>{S.set[k]={ex:[],pref:[],only:false,on:{},...S.set[k]};K(k).sources.forEach(s=>NAMES[s.id]=s.name)});
   S.chats.forEach(c=>c.turns.forEach(t=>t.answer?.sources.forEach(s=>NAMES[s.id]=s.name)));

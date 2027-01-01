@@ -77,6 +77,13 @@ class MedicalPipelineContractTest(unittest.TestCase):
         self.assertTrue(medical.is_readable({"url": "https://saglik.gov.tr/x"}, "tr"))
         self.assertIsNone(medical.is_readable({"url": "https://unknown-site.xyz/x"}, "en"))
 
+    def test_build_prompt_has_no_plain_language_steering(self):
+        lines = medical.build_prompt("Test question?", "Test question?", "en", {})
+        joined = " ".join(ln["text"].lower() for ln in lines)
+        self.assertIn("cite your sources inline as links.", joined)
+        self.assertNotIn("plain language", joined)
+        self.assertNotIn("non-expert", joined)
+
 
 if __name__ == "__main__":
     unittest.main()

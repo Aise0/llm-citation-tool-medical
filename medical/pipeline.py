@@ -37,13 +37,13 @@ GROUPS = [
     {"id": "academic", "label": "Academic / research", "color": "lime"},
     {"id": "manufacturer_label", "label": "Drug label", "color": "yellow"},
     {"id": "news_media", "label": "Science news", "color": "gray"},
-    {"id": "commercial_other", "label": "Commercial / other", "color": "pink"},
+    {"id": "commercial_other", "label": "Commercial", "color": "pink"},
 ]
 CREDIBILITY = {"high": "High credibility", "medium": "Medium credibility", "low": "Low credibility"}
 
 # Switches on the Medical settings page. An "on" switch arrives in options[id].
-SETTINGS = [{"id": "expert", "title": "Ask like a doctor", "short": "Like a doctor", "in_chat": True,
-             "text": "Rewrite my question with standard clinical terms in the background, and keep the answer easy to read."},
+SETTINGS = [{"id": "expert", "title": "Clinical phrasing", "short": "Clinical phrasing", "in_chat": True,
+             "text": "Rewrite my question with standard clinical terms in the background."},
             {"id": "both_languages", "title": "Ask in English and Turkish", "short": "Both languages",
              "text": "Translate my question and search in both languages."}]
 # Buttons under an answer. They ask again with these options and then compare the two answers.
@@ -51,7 +51,7 @@ ACTIONS = [{"id": "language", "options": {"other_language": True}, "setting": "b
             "label": {"en": "Ask in Turkish and compare", "tr": "Ask in English and compare"},
             "always": "Always ask in both languages"},
            {"id": "expert", "options": {"expert": True}, "setting": "expert",
-            "label": "Ask like a doctor and compare", "always": "Always ask like a doctor",
+            "label": "Compare with clinical phrasing", "always": "Always use clinical phrasing",
             "compare": ["Your wording", "Clinical phrasing"]}]
 FLAG_REASONS = ["Unreliable", "Outdated", "Misquoted"]
 
@@ -156,6 +156,9 @@ def as_doctor(question, language):
     )
 
 
+clinical_phrasing = as_doctor
+
+
 def run(question, model, options):
     """Yields the steps and then the answer. See llm/show.py for what can be yielded."""
     name = MODELS[model]["name"]
@@ -170,7 +173,7 @@ def run(question, model, options):
         yield show.working("Rewriting with clinical phrasing")
         asked = as_doctor(question, own)
         yield show.step("Rewrote with clinical phrasing", "for searching only", helper(),
-                        [show.compare("Your wording", question, "Clinical phrasing", asked)])
+                        [show.compare("Patient wording", question, "Clinical phrasing", asked)])
     questions = {own: asked}
     if options.get("both_languages") or language != own:
         yield show.working(f"Translating to {LANGUAGES[other]}")
@@ -304,9 +307,7 @@ def run(question, model, options):
 
 def build_prompt(asked, original, language, options):
     first = show.line(asked) if asked == original else show.line(asked, "Rewritten or translated question", "blue")
-    lines = [first, show.line("Cite your sources inline as links.", "Always added", "yellow"),
-             show.line(f"Answer in {LANGUAGES[language]}, in plain language that a non-expert can follow.",
-                       "Medical questions", "yellow")]
+    lines = [first, show.line("Cite your sources inline as links.", "Always added", "yellow")]
     names = lambda domains: ", ".join(f"{name_of(d)} ({d})" if name_of(d) != d else d for d in domains)
     if options.get("exclude"):
         lines.append(show.line(rules.exclude_line(names(options["exclude"])), "Your excluded sources", "red"))

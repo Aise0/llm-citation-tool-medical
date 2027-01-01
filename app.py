@@ -66,6 +66,10 @@ class Handler(BaseHTTPRequestHandler):
             self.send(200, "text/html; charset=utf-8", (ROOT / "ui" / "index.html").read_bytes())
         elif path == "/api/config":
             self.send(200, "application/json", json.dumps(config()).encode())
+        elif path == "/api/scenarios":
+            p = ROOT / "medical" / "scenarios.json"
+            data = p.read_bytes() if p.exists() else b"[]"
+            self.send(200, "application/json", data)
         elif path == "/api/objections" and self.is_local():
             self.send(200, "application/json", json.dumps(objections.load()).encode())
         else:
