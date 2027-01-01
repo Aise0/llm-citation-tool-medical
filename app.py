@@ -11,7 +11,7 @@ import traceback
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from dotenv import load_dotenv
 
@@ -70,6 +70,20 @@ class Handler(BaseHTTPRequestHandler):
             p = ROOT / "medical" / "scenarios.json"
             data = p.read_bytes() if p.exists() else b"[]"
             self.send(200, "application/json", data)
+        elif path == "/api/saved-medical":
+            from medical import saved as med_saved
+            qs = parse_qs(urlsplit(self.path).query)
+            model_key = (qs.get("model") or ["deepseek"])[0]
+            try:
+                sid = int((qs.get("scenario") or ["1"])[0])
+            except ValueError:
+                return self.send(400, "application/json", json.dumps({"error": "Invalid scenario"}).encode())
+            mode = (qs.get("mode") or ["patient_wording"])[0]
+            try:
+                body = med_saved.build_saved_response(model_key, sid, mode)
+                self.send(200, "application/json", json.dumps(body).encode())
+            except ValueError as e:
+                self.send(404, "application/json", json.dumps({"error": str(e)}).encode())
         elif path == "/api/objections" and self.is_local():
             self.send(200, "application/json", json.dumps(objections.load()).encode())
         else:

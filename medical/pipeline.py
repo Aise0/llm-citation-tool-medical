@@ -274,6 +274,13 @@ def run(question, model, options):
 
     # 5. readability, safety reminder, and answer summary
     results = {l: finished(t, s, l, prompts[l], rules.note(replies[l], wanted, name_of)) for l, (t, s) in answers.items()}
+    if options.get("expert") and asked != question:
+        from medical.saved import make_word_swaps_from_diff
+        swaps = make_word_swaps_from_diff(question, asked)
+        if swaps:
+            results[language]["swaps"] = swaps
+            results[language]["swap_base"] = question
+            results[language]["swap_clinical"] = asked
     also = None
     if len(results) > 1:
         also = {"label": LANGUAGES[language], "other_label": LANGUAGES[other],
