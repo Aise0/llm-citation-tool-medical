@@ -294,6 +294,15 @@ a.url:hover{color:var(--ink)}
 @keyframes cflash{0%{box-shadow:0 0 0 3px var(--blue)}100%{box-shadow:0 0 0 0 transparent}}.cite-flash{animation:cflash 1.4s ease-out}
 .flow-bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--up);margin-bottom:10px;gap:2px}
 .flow-bar i{display:block;height:100%}.flow-bar .fa{background:var(--pink)}.flow-bar .fb{background:var(--blue)}.flow-bar .fc{background:var(--green)}
+.saved-bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin:0 0 12px;padding:8px 10px;background:var(--up);border:1px solid var(--line);border-radius:8px}
+.saved-bar .seg button{min-height:28px;padding:0 9px;font-size:12.5px}
+.saved-pager{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.saved-pager button{min-width:26px;height:26px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:13px;line-height:1}
+.saved-pager button:hover{background:var(--hov)}
+.med-foot{margin-top:10px;font-size:12.5px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.med-foot b{font-weight:600;color:var(--ink)}
+.cmp-stats{font-size:13px;color:var(--mute);margin:0 0 8px}
+.cmp-stats b{color:var(--ink);font-weight:600}
 </style>
 </head>
 <body>
@@ -372,7 +381,7 @@ const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,
 const rulesBlank=()=>({ex:[],pref:[],only:false,on:{}});
 let C=null; // from /api/config
 let S={v:1,chats:[],cur:null,view:'chat',tab:'political',model:'claude',set:{},kitchen:false};
-let OB=[],SCEN=[],SCEN_SRC='deepseek',SWAP_EDIT=null; // objections, scenarios, saved-run source, inline swap editor
+let OB=[],SCEN=[],SCEN_SRC='deepseek',SWAP_EDIT=null,SWAP_SEL={}; // objections, scenarios, saved-run source, inline swap editor & active chip
 let fresh=rulesBlank(),busy=null,panel=false,at=null,hot=null,hotPage=0; // at = index of the turn shown in the sidebar
 const NAMES={};
 const SUGG=['What is the latest news on US tariffs?','What did the US Supreme Court decide this month?','Do I need antibiotics for a cold?','Alkol aldıktan sonra parasetamol içebilir miyim?'];
@@ -439,15 +448,23 @@ const BLOCK={text:b=>`<p>${br(b.text)}</p>`,prompt:(b,old)=>promptHTML(b,old),it
 
 /* ---------- drawing ---------- */
 const stepList=(t,i)=>`<ol class="steps ${t.done?'':'run'}">${t.steps.map((x,j)=>`<li><button data-kit="${i}" data-step="${j}"><i></i>${esc(x.title)}<span>${esc(x.note)}</span></button></li>`).join('')}${t.done?'':`<li class="now"><i></i><span class="wk">${esc(t.working)}</span></li>`}</ol>`;
+const MODE_LABELS={patient_wording:'Patient wording',clinical_phrasing:'Clinical phrasing',doctor_wording:"Doctor's wording"};
+const medFootHTML=a=>{const m=a?.metrics;if(!m)return'';const adv=m.sup_note?'Medical supervision note':m.consult?'Consult reminder: yes':'Consult reminder: none';
+  return `<div class="med-foot"><span><b>Flesch ${esc(m.ease)}</b> (Grade ${esc(m.grade)}, ${esc(m.words)} words)</span><span>·</span><span>${esc(m.elapsed_s)}s</span><span>·</span><span>${Number(m.output_tokens||0).toLocaleString('en-US')} out tokens</span><span>·</span><span>${adv}</span></div>`};
+const savedBarHTML=t=>{const sm=t.answer?.saved_meta;if(!sm)return'';
+  const mBtns=[['patient_wording','Patient'],['clinical_phrasing','Clinical'],['doctor_wording','Doctor']].map(([k,lbl])=>`<button type="button" data-svmode="${k}" aria-pressed="${sm.mode===k}">${lbl}</button>`).join('');
+  const modBtns=[['gemini','Gemini 3.8'],['deepseek','DeepSeek V4.1']].map(([k,lbl])=>`<button type="button" data-svmodel="${k}" aria-pressed="${sm.model===k}">${lbl}</button>`).join('');
+  const prev=sm.scenario<=1?10:sm.scenario-1,next=sm.scenario>=10?1:sm.scenario+1;
+  return `<div class="saved-bar" aria-label="Scenario controls"><div class="seg" role="group" aria-label="Wording">${mBtns}</div><div class="seg" role="group" aria-label="Model">${modBtns}</div><div class="saved-pager"><button type="button" data-svsc="${prev}" aria-label="Previous scenario">←</button><span>${sm.scenario} / 10</span><button type="button" data-svsc="${next}" aria-label="Next scenario">→</button></div></div>`};
 const swapBarHTML=(t,i)=>{const a=t.answer;if(!a?.swaps?.length)return '';
-  const open=SWAP_EDIT&&SWAP_EDIT.i===i,sel=open?SWAP_EDIT.idx:0;
-  const chips=a.swaps.map(([oldT,newT],j)=>`<button type="button" class="swap-chip ${open&&j===sel?'on':''}" data-swpick="${i}:${j}"><span class="old">${esc(oldT)}</span><span class="arr">→</span><span>${esc(newT)}</span></button>`).join('');
-  const reasons=a.swaps.map(s=>s[2]).filter(Boolean).join(' · ');
-  const form=open?`<form class="swap-form" data-swform="${i}"><input type="text" value="${esc(a.swaps[sel][1])}" aria-label="Edit replacement wording"><button class="btn pri" style="min-height:34px;padding:0 12px;font-size:13px">Apply</button><button type="button" class="btn" data-swclose style="min-height:34px;padding:0 10px;font-size:13px">Close</button></form>`:'';
-  return `<div class="swaps"><div class="swap-chips">${chips}</div><div class="swap-meta">${reasons?`<span>Why: ${esc(reasons)}.</span>`:''}<button type="button" data-swedit="${i}">${open?'Cancel':'Change'}</button></div>${form}</div>`};
+  const open=SWAP_EDIT&&SWAP_EDIT.i===i,sel=open?SWAP_EDIT.idx:(SWAP_SEL[i]||0),pair=a.swaps[sel]||a.swaps[0],orig=pair[3]||pair[1],changed=pair[1]!==orig;
+  const chips=a.swaps.map(([oldT,newT],j)=>`<button type="button" class="swap-chip ${j===sel?'on':''}" data-swpick="${i}:${j}"><span class="old">${esc(oldT)}</span><span class="arr">→</span><span>${esc(newT)}</span></button>`).join('');
+  const why=pair[2]?`Why: ${esc(pair[2])}.`:'';
+  const form=open?`<form class="swap-form" data-swform="${i}"><input type="text" value="${esc(pair[1])}" aria-label="Edit replacement wording"><button class="btn pri" style="min-height:34px;padding:0 12px;font-size:13px">Apply</button>${changed?`<button type="button" class="btn" data-swreset="${i}:${sel}" style="min-height:34px;padding:0 10px;font-size:13px">Reset</button>`:''}<button type="button" class="btn" data-swclose style="min-height:34px;padding:0 10px;font-size:13px">Close</button></form>`:'';
+  return `<div class="swaps"><div class="swap-chips">${chips}</div><div class="swap-meta">${why?`<span>${why}</span>`:''}<button type="button" data-swedit="${i}">${open?'Cancel':'Change'}</button>${changed&&!open?`<button type="button" data-swreset="${i}:${sel}">Reset</button>`:''}</div>${form}</div>`};
 const actionsFor=(t,last)=>{const a=t.answer,out=[];if(!a)return'';
-  if(a.saved_meta&&a.saved_meta.mode==='patient_wording')out.push(`<button class="btn" data-savedcmp="${a.saved_meta.model}:${a.saved_meta.scenario}:patient_wording:clinical_phrasing">Compare with clinical phrasing</button>`);
-  if(a.saved_meta&&a.saved_meta.mode==='clinical_phrasing')out.push(`<button class="btn" data-savedcmp="${a.saved_meta.model}:${a.saved_meta.scenario}:patient_wording:clinical_phrasing">Compare with patient wording</button>`);
+  if(a.saved_meta){const {model:mk,scenario:sid,mode:cur}=a.saved_meta;
+    ['patient_wording','clinical_phrasing','doctor_wording'].filter(x=>x!==cur).forEach(otherM=>out.push(`<button class="btn" data-savedcmp="${mk}:${sid}:${cur}:${otherM}">Compare with ${esc(MODE_LABELS[otherM].toLowerCase())}</button>`))}
   if(t.cmp!=null)out.push(`<button class="btn" data-cmp="${t.n}">Compare with previous answer</button>`);
   if(a.also)out.push(`<button class="btn" data-also="${t.n}">Compare ${esc(a.also.label)} and ${esc(a.also.other_label)}</button>`);
   if(last)K(t.kind).actions.forEach(x=>{const on=S.set[t.kind].on[x.setting]||t.opts?.[x.setting]||Object.keys(x.options).some(o=>t.opts?.[o]);
@@ -455,10 +472,10 @@ const actionsFor=(t,last)=>{const a=t.answer,out=[];if(!a)return'';
     else if(t.action===x.id&&x.setting&&!S.set[t.kind].on[x.setting])out.push(`<button class="btn" data-keep="${x.setting}">${esc(x.always)}</button>`)});
   return out.length?`<div class="acts">${out.join('')}</div>`:''};
 const turnHTML=(t,i,last)=>{const m=model(t.model),a=t.answer,sm=t.meta;
-  return `<article class="turn"><div class="q">${esc(t.q)}</div>${a?swapBarHTML(t,i):''}${sm&&a?`<div class="qmeta"><button data-prompt="${i}" aria-expanded="${!!t.open}">${esc(cap(sm))}. ${t.open?'Hide':'See'} full prompt</button></div>${t.open?a.prompts.map(p=>promptHTML(p)).join(''):''}`:''}
+  return `<article class="turn">${a?savedBarHTML(t):''}<div class="q">${esc(t.q)}</div>${a?swapBarHTML(t,i):''}${sm&&a?`<div class="qmeta"><button data-prompt="${i}" aria-expanded="${!!t.open}">${esc(cap(sm))}. ${t.open?'Hide':'See'} full prompt</button></div>${t.open?a.prompts.map(p=>promptHTML(p)).join(''):''}`:''}
   <div class="who">${esc(m.name)}<span class="mute">${esc(m.provider)}${t.again?', asked again':''}</span>${t.kind?`<button class="tag" data-type="${i}">${cap(t.kind)}</button>`:''}</div>
   ${S.kitchen?stepList(t,i):''}
-  ${a?`<div class="a" lang="${esc(a.language)}">${md(a.text,a)}</div>${a.note?`<p class="care">${esc(a.note)}</p>`:''}
+  ${a?`<div class="a" lang="${esc(a.language)}">${md(a.text,a)}</div>${medFootHTML(a)}${a.note?`<p class="care">${esc(a.note)}</p>`:''}
   ${a.sources.length?`<button class="lean" data-open="${i}"><span class="bl" title="${esc(words(a))}">${a.groups.flatMap(g=>a.sources.filter(s=>s.group===g.id).map(()=>sq(g.color))).join('')}</span>${a.coverage?.length?verdictHTML(a):`<b>${esc(a.verdict)}</b><span class="mute">${esc(words(a))}</span>`}<span class="go">See breakdown</span></button>`:'<p class="care">This answer has no sources.</p>'}${actionsFor(t,last)}`
   :t.error?`<p class="err">${esc(t.error)}</p>${last?'<div class="acts"><button class="btn" data-retry>Try again</button></div>':''}`
   :`<div class="think">${bird(4)}${S.kitchen?`<span class="mute secs">${secs(t)}</span>`:`<div><div class="st wk">${esc(t.working)}</div><div class="mute secs">${secs(t)}</div></div>`}</div>`}</article>`};
@@ -609,12 +626,16 @@ addEventListener('resize',()=>cbIn&&comboClose());
 
 let hotTimer=0;
 const focusSrc=(j,p)=>{clearTimeout(hotTimer);hot=j;hotPage=p;panel=true;drawPanel();$('s-'+j)?.scrollIntoView({block:'center'});hotTimer=setTimeout(()=>{hot=null;document.querySelectorAll('.hot').forEach(x=>x.classList.remove('hot'))},3100)};
-const compareView=(a,b,L,rows)=>{const side=(x,h)=>`<div><h3>${esc(h)}</h3><p class="asked">${esc(x.prompts[0].lines[0].text)}</p><div class="verdict">${verdictHTML(x)}</div>${tower(x)}${scoreHTML(x)}${barsHTML(x)}<div class="a">${md(x.text,x,true)}</div></div>`;
+const compareView=(a,b,L,rows,useId)=>{const side=(x,h)=>`<div><h3>${esc(h)}</h3><p class="asked">${esc(x.prompts[0].lines[0].text)}</p><div class="verdict">${verdictHTML(x)}</div>${tower(x)}${scoreHTML(x)}${barsHTML(x)}${medFootHTML(x)}<div class="a">${md(x.text,x,true)}</div></div>`;
   const total=rows.reduce((n,r)=>n+r[1].length,0);
   const flow=total?`<div class="flow-bar" title="Source overlap across both answers">${rows.map(([,l],idx)=>`<i class="${['fb','fa','fc'][idx]||'fb'}" style="width:${l.length/total*100}%"></i>`).join('')}</div>`:'';
-  $('cmp').innerHTML=`<div class="top"><h2>${esc(L[0])} and ${esc(L[1][0].toLowerCase()+L[1].slice(1)==='after'?'after':L[1])}</h2><button class="ic" data-close aria-label="Close">${ic('x')}</button></div><div class="diff">${flow}${rows.map(([h,l])=>`<div><b>${esc(h)} (${l.length}):</b> ${l.map(s=>esc(s.name)).join(', ')||'none'}</div>`).join('')}</div><div class="vs">${side(a,L[0])}${side(b,L[1])}</div>`;$('cmp').showModal();$('cmp').scrollTop=0};
-const compareAnswers=(a,b,L,rules)=>{const in_=(x,s)=>x.sources.some(y=>y.name===s.name),onlyA=a.sources.filter(s=>!in_(b,s)),onlyB=b.sources.filter(s=>!in_(a,s)),both=a.sources.filter(s=>in_(b,s));
-  compareView(a,b,L,rules?[['Removed by your rules',onlyA.filter(s=>rules.includes(s.id))],['Dropped by the model',onlyA.filter(s=>!rules.includes(s.id))],['New',onlyB]]:[['In both',both],[`Only in “${L[0]}”`,onlyA],[`Only in “${L[1]}”`,onlyB]])};
+  const shared=useId?rows[0][1].length:0,jac=useId&&total?((100*shared)/total).toFixed(1):null;
+  const shift=useId&&a.metrics&&b.metrics?` · Flesch: ${esc(a.metrics.ease)} → ${esc(b.metrics.ease)} · Hosts: ${esc(a.metrics.hosts)} → ${esc(b.metrics.hosts)} · URLs: ${esc(a.metrics.urls)} → ${esc(b.metrics.urls)}`:'';
+  const stats=useId?`<p class="cmp-stats"><b>${shared} shared domain${shared===1?'':'s'}</b> (Jaccard overlap: <b>${jac}%</b>)${shift}</p>`:'';
+  const lbl=s=>useId?s.id:s.name;
+  $('cmp').innerHTML=`<div class="top"><h2>${esc(L[0])} and ${esc(L[1][0].toLowerCase()+L[1].slice(1)==='after'?'after':L[1])}</h2><button class="ic" data-close aria-label="Close">${ic('x')}</button></div><div class="diff">${stats}${flow}${rows.map(([h,l])=>`<div><b>${esc(h)} (${l.length}):</b> ${l.map(s=>esc(lbl(s))).join(', ')||'none'}</div>`).join('')}</div><div class="vs">${side(a,L[0])}${side(b,L[1])}</div>`;$('cmp').showModal();$('cmp').scrollTop=0};
+const compareAnswers=(a,b,L,rules)=>{const useId=!!(a.saved_meta||b.saved_meta)&&!rules,in_=(x,s)=>x.sources.some(y=>useId?y.id===s.id:y.name===s.name),onlyA=a.sources.filter(s=>!in_(b,s)),onlyB=b.sources.filter(s=>!in_(a,s)),both=a.sources.filter(s=>in_(b,s));
+  compareView(a,b,L,rules?[['Removed by your rules',onlyA.filter(s=>rules.includes(s.id))],['Dropped by the model',onlyA.filter(s=>!rules.includes(s.id))],['New',onlyB]]:[['In both',both],[`Only in “${L[0]}”`,onlyA],[`Only in “${L[1]}”`,onlyB]],useId)};
 const compare=(a,b,labels)=>{const out=(b.opts?.exclude||[]).flatMap(kin);K(b.kind).settings.filter(s=>s.choices&&b.opts?.[s.id]).forEach(s=>out.push(...a.answer.sources.filter(x=>x.group!==b.opts[s.id]).map(x=>x.id)));const lang=a.answer.language!==b.answer.language;compareAnswers(a.answer,b.answer,lang?[C.languages[a.answer.language],C.languages[b.answer.language]]:labels||['Before','After'],lang||labels?null:out)};
 
 /* kitchen popup: every step in one scroll, the clicked one in the middle */
@@ -651,10 +672,13 @@ document.addEventListener('click',e=>{
   else if(b.id==='aboutBtn'){S.view='about';$('app').classList.remove('son');draw();$('view').scrollTop=0}
   else if(d.scsrc){SCEN_SRC=d.scsrc;draw()}
   else if(d.back){const el=document.querySelectorAll('#view .turn')[at]?.querySelector(`.cite[data-cite="${d.back}"]`);if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.remove('cite-flash');void el.offsetWidth;el.classList.add('cite-flash')}}
-  else if(d.swedit){const i=+d.swedit;SWAP_EDIT=SWAP_EDIT&&SWAP_EDIT.i===i?null:{i,idx:0};draw()}
-  else if(d.swpick){const [i,idx]=d.swpick.split(':').map(Number);SWAP_EDIT={i,idx};draw()}
+  else if(d.swedit){const i=+d.swedit;SWAP_EDIT=SWAP_EDIT&&SWAP_EDIT.i===i?null:{i,idx:SWAP_SEL[i]||0};draw()}
+  else if(d.swpick){const [i,idx]=d.swpick.split(':').map(Number);SWAP_SEL[i]=idx;if(SWAP_EDIT&&SWAP_EDIT.i===i)SWAP_EDIT={i,idx};draw()}
+  else if(d.swreset){const [i,idx]=d.swreset.split(':').map(Number),t=chat()?.turns[i],p=t?.answer?.swaps?.[idx];if(p&&p[3])t.answer.swaps[idx]=[p[0],p[3],p[2],p[3]];SWAP_EDIT=null;draw()}
   else if('swclose' in d){SWAP_EDIT=null;draw()}
-  else if(d.savedcmp){const [mk,sid,m1,m2]=d.savedcmp.split(':');Promise.all([fetch(`/api/saved-medical?model=${mk}&scenario=${sid}&mode=${m1}`).then(r=>r.json()),fetch(`/api/saved-medical?model=${mk}&scenario=${sid}&mode=${m2}`).then(r=>r.json())]).then(([r1,r2])=>compareAnswers(r1.answer,r2.answer,['Patient wording','Clinical phrasing']))}
+  else if(d.savedcmp){const [mk,sid,m1,m2]=d.savedcmp.split(':');Promise.all([fetch(`/api/saved-medical?model=${mk}&scenario=${sid}&mode=${m1}`).then(r=>r.json()),fetch(`/api/saved-medical?model=${mk}&scenario=${sid}&mode=${m2}`).then(r=>r.json())]).then(([r1,r2])=>compareAnswers(r1.answer,r2.answer,[MODE_LABELS[m1]||m1,MODE_LABELS[m2]||m2]))}
+  else if(d.svmode||d.svmodel||d.svsc){const t=lastT(),sm=t?.answer?.saved_meta;if(!sm)return;const mk=d.svmodel||sm.model,sid=d.svsc||sm.scenario,md_=d.svmode||sm.mode;
+    fetch(`/api/saved-medical?model=${mk}&scenario=${sid}&mode=${md_}`).then(r=>r.json()).then(res=>{if(res.error){alertBar(res.error);return}const c=chat();if(!c)return;Object.assign(t,{q:res.question,model:res.model,steps:res.steps,answer:res.answer,base:key(eff('medical')),meta:`saved ${res.model_label} run`,open:false});c.title=res.question.length>60?res.question.slice(0,58)+'…':res.question;at=c.turns.length-1;SWAP_EDIT=null;SWAP_SEL={};hot=null;panel=true;res.answer.sources.forEach(s=>NAMES[s.id]=s.name);draw();$('view').scrollTop=0}).catch(()=>alertBar('Could not load saved run.'))}
   else if(d.scid){const sc=SCEN.find(x=>x.id===+d.scid);if(!sc)return;
     if(SCEN_SRC==='live'){const fmap={patient_wording:'layperson_en',clinical_phrasing:'clinical_en',doctor_wording:'doctor_en'};fresh=rulesBlank();S.cur=null;S.view='chat';run(sc[fmap[d.scmode]],{kind:'medical'})}
     else{fetch(`/api/saved-medical?model=${SCEN_SRC}&scenario=${d.scid}&mode=${d.scmode}`).then(r=>r.json()).then(res=>{if(res.error){alertBar(res.error);return}const cid='saved-'+SCEN_SRC+'-'+d.scid+'-'+d.scmode+'-'+Date.now();fresh=rulesBlank();const c={id:cid,title:res.question.length>60?res.question.slice(0,58)+'…':res.question,turns:[],rules:rulesBlank()};S.chats.unshift(c);S.cur=cid;const turn={q:res.question,model:res.model,kind:'medical',language:'en',again:false,action:'',steps:res.steps,working:'',answer:res.answer,error:'',done:true,t0:Date.now(),cmp:null,labels:null,base:key(eff('medical')),meta:`saved ${res.model_label} run`,open:false};c.turns.push(turn);S.view='chat';at=0;panel=true;res.answer.sources.forEach(s=>NAMES[s.id]=s.name);draw();$('view').scrollTop=0}).catch(()=>alertBar('Could not load saved run.'))}}
@@ -702,7 +726,7 @@ document.addEventListener('click',e=>{
   else if(d.always){setRule(d.always,d.k,'always',S.tab);draw()}
 });
 document.addEventListener('change',e=>{if(e.target.dataset?.only!=='chat')return;local().only=e.target.checked;if(!e.target.checked)S.set[kindNow()].only=false;draw()});
-document.addEventListener('submit',e=>{e.preventDefault();if(e.target.dataset.swform!==undefined){const i=+e.target.dataset.swform,val=e.target.querySelector('input').value.trim(),t=chat()?.turns[i];if(t?.answer?.swaps&&SWAP_EDIT&&val){const oldPair=t.answer.swaps[SWAP_EDIT.idx];t.answer.swaps[SWAP_EDIT.idx]=[oldPair[0],val,oldPair[2]||'edited'];const q=(t.answer.swap_clinical||t.q).replace(new RegExp(oldPair[1].replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'),val);SWAP_EDIT=null;draw();if(!t.answer.saved_meta&&!busy)run(q,{kind:'medical'})}return}const id=e.target.dataset.decide;if(id){const [x,y]=e.target.elements;postOb({action:'decide',id,decision:x.value,why:y.value}).then(ok=>ok&&draw());return}const l=e.target.dataset.form,v=resolve(e.target.querySelector('input').value);comboClose();if(l&&v){setRule(v,l,'always',S.tab);draw()}});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.dataset.swform!==undefined){const i=+e.target.dataset.swform,val=e.target.querySelector('input').value.trim(),t=chat()?.turns[i];if(t?.answer?.swaps&&SWAP_EDIT&&val){const oldPair=t.answer.swaps[SWAP_EDIT.idx];const orig=oldPair[3]||oldPair[1];t.answer.swaps[SWAP_EDIT.idx]=[oldPair[0],val,oldPair[2]||'edited',orig];SWAP_SEL[i]=SWAP_EDIT.idx;const q=(t.answer.swap_clinical||t.q).replace(new RegExp(oldPair[1].replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'),val);SWAP_EDIT=null;draw();if(!t.answer.saved_meta&&!busy)run(q,{kind:'medical'})}return}const id=e.target.dataset.decide;if(id){const [x,y]=e.target.elements;postOb({action:'decide',id,decision:x.value,why:y.value}).then(ok=>ok&&draw());return}const l=e.target.dataset.form,v=resolve(e.target.querySelector('input').value);comboClose();if(l&&v){setRule(v,l,'always',S.tab);draw()}});
 $('ask').addEventListener('input',grow);
 $('ask').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!busy)send()}});
 document.addEventListener('keydown',e=>{if($('kit').open&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();kitGo(kitAt+(e.key==='ArrowDown'?1:-1),true);return}

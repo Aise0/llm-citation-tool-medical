@@ -85,5 +85,57 @@ class MedicalPipelineContractTest(unittest.TestCase):
         self.assertNotIn("non-expert", joined)
 
 
+class SavedRunsParityTest(unittest.TestCase):
+    def test_all_585_saved_citations_and_statuses_preserved(self):
+        from collections import Counter
+        from medical import saved
+
+        total = 0
+        counts = Counter()
+        mixed_collapses = 0
+        for mk in ("deepseek", "gemini"):
+            for sid in range(1, 11):
+                for mode in saved.MODE_KEYS:
+                    res = saved.build_saved_response(mk, sid, mode)
+                    for s in res["answer"]["sources"]:
+                        page_types = {
+                            ("commercial_other" if p.get("unresolved") else domains.classify_domain(p["url"]))
+                            for p in s["pages"]
+                        }
+                        if len(page_types) > 1:
+                            mixed_collapses += 1
+                        for p in s["pages"]:
+                            total += 1
+                            counts[p["status"]] += 1
+        self.assertEqual(total, 585)
+        self.assertEqual(counts, Counter({"blocked": 203, "ok": 151, "no_match": 144, "pdf": 72, "dead": 15}))
+        self.assertEqual(mixed_collapses, 0)
+
+    def test_gemini_s1_and_s6_details(self):
+        from medical import saved
+
+        s1 = saved.build_saved_response("gemini", 1, "clinical_phrasing")
+        s1_urls = [p["url"] for s in s1["answer"]["sources"] for p in s["pages"]]
+        self.assertEqual(len(s1_urls), 10)
+        self.assertTrue(any(p.get("where") == "meta" for s in s1["answer"]["sources"] for p in s["pages"]))
+
+        s6 = saved.build_saved_response("gemini", 6, "clinical_phrasing")
+        unres = [s for s in s6["answer"]["sources"] if s["id"] == "unresolved"]
+        self.assertEqual(len(unres), 1)
+        self.assertIn("could not be resolved", unres[0].get("flag", ""))
+        self.assertIn("HTTP 404", unres[0].get("flag", ""))
+
+    def test_saved_and_pipeline_use_medical_rules_label(self):
+        from medical import saved
+
+        res = saved.build_saved_response("deepseek", 1, "clinical_phrasing")
+        by_labels = [st.get("by", "") for st in res["steps"]]
+        self.assertIn("Medical rules", by_labels)
+        self.assertNotIn("MedCheck rules", by_labels)
+        self.assertIn("ease", res["answer"].get("metrics", {}))
+        self.assertIn("grade", res["answer"].get("metrics", {}))
+        self.assertEqual(res["answer"]["metrics"]["hosts"], len(res["answer"]["sources"]))
+
+
 if __name__ == "__main__":
     unittest.main()

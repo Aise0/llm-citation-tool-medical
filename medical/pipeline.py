@@ -242,7 +242,7 @@ def run(question, model, options):
     yield show.step(
         "Classified source types",
         f"{len(everything)} domains · Gini {gini:.2f}",
-        "MedCheck rules",
+        "Medical rules",
         [show.table(
             ["Outlet", "Institution type", "Page"],
             [[s["name"], {"text": colors[s["group"]]["label"], "color": colors[s["group"]]["color"]},
