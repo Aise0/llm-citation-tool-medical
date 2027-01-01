@@ -303,6 +303,7 @@ a.url:hover{color:var(--ink)}
     <div class="zone"><button class="btn pri" id="new"><span data-i="plus"></span>New chat</button></div>
     <button class="row" id="setBtn"><span data-i="list"></span>Settings</button>
     <button class="row" id="scenBtn"><span data-i="bars"></span>Medical scenarios</button>
+    <button class="row" id="aboutBtn"><span data-i="pot"></span>About</button>
     <h2>Chats</h2>
     <nav id="chats"></nav>
     <div class="foot"><div class="seg" id="mode" role="group" aria-label="Appearance"><button data-mode="light">Light</button><button data-mode="sepia">Sepia</button><button data-mode="dark">Dark</button></div></div>
@@ -511,16 +512,24 @@ const drawPanel=()=>{const t=chat()?.turns[at],a=t?.answer,show=S.view==='chat'&
   ${a.groups.map(g=>{const l=a.sources.map((s,j)=>[s,j]).filter(x=>x[0].group===g.id);return l.length?`<div class="grp">${sq(g.color)}${esc(g.label)}<span>${l.length}</span>${l.length>1?`<button data-all="${g.id}">Exclude all</button>`:''}</div>${l.map(([s,j])=>srcRow(t,s,j)).join('')}`:''}).join('')}`;
   const k=kindNow(),r=eff(),lt=lastT(),dirty=lt.done&&key(r)!==lt.base,sm=sum(r,k);
   $('pfoot').innerHTML=sm||dirty?`<b style="font-weight:600">${esc(cap(sm))||'Settings changed'}</b>${r.pref.length?`<label class="chk"><input type="checkbox" data-only="chat" ${r.only?'checked':''}>Use only preferred sources</label>`:''}${dirty?`<div class="two"><button class="btn" data-editq>Edit question</button><button class="btn pri" data-repeat>Repeat question</button></div>`:''}`:''};
+const aboutHTML=()=>`<div class="rules"><h2>About Magpie</h2>
+<p class="ld">A chat that shows where every answer comes from. Ask a question, and it asks one of four models (GPT, Claude, Qwen, DeepSeek) with web search on, collects the sources, and shows what we know about them. Built for CS540 by Group 6.</p>
+<div class="scen-group"><p class="ld"><b>Political questions:</b> which way the sources lean (left, center, right). You can also limit answers to rated sources or one side.</p>
+<p class="ld" style="margin-top:10px"><b>Medical questions:</b> what kind of institution each source is, whether the linked page supports the claim, and whether clinical wording changes the answer and its sources. You can also compare English and Turkish answers and their sources with a live API key.</p>
+<p class="ld" style="margin-top:14px">Excluding a source works at once. If you also pick a reason, it is saved as an objection and reviewed by our rules or by someone on the team (simulated, not independent).</p>
+<p class="ld" style="margin-top:14px">The kitchen (Settings &gt; Kitchen) shows processing steps behind an answer. Chats are only saved in your browser.</p>
+<p class="ld" style="margin-top:14px">Medical scenarios in the menu hold ten question scenarios written with a physician (patient, clinical, and doctor wording), with saved DeepSeek and Gemini 3.8 answers you can open without an API key.</p></div></div>`;
 const draw=down=>{
-  const c=chat(),k=kindNow(),r=eff(),set=S.view==='settings',scen=S.view==='scenarios',hero=S.view==='chat'&&!c,lt=lastT(),sm=sum(r,k);
-  if(set||scen||hero)panel=false;
-  $('main').classList.toggle('hero',hero);$('deco').hidden=!hero;$('dock').hidden=set||scen;$('sugg').hidden=!hero;$('pop').hidden=true;
+  const c=chat(),k=kindNow(),r=eff(),set=S.view==='settings',scen=S.view==='scenarios',abt=S.view==='about',hero=S.view==='chat'&&!c,lt=lastT(),sm=sum(r,k);
+  if(set||scen||abt||hero)panel=false;
+  $('main').classList.toggle('hero',hero);$('deco').hidden=!hero;$('dock').hidden=set||scen||abt;$('sugg').hidden=!hero;$('pop').hidden=true;
   $('app').classList.toggle('kitchen',S.kitchen);$('kbadge').hidden=!S.kitchen;$('logo').innerHTML=bird(2);$('dbird').innerHTML=bird(5);
-  $('title').textContent=set||scen?'':c?c.title:'';
-  $('view').innerHTML=set?settingsHTML():scen?scenariosHTML():hero?`<h2 class="big">${S.kitchen?`See how every ${bird(4)} answer is cooked`:`See where every ${bird(4)} answer comes from`}</h2>`:`<div class="wrap">${c.turns.map((t,i)=>turnHTML(Object.assign(t,{n:i}),i,i===c.turns.length-1)).join('')}</div>`;
-  $('chats').innerHTML=S.chats.map(x=>`<div class="ch"><button data-chat="${x.id}" aria-current="${x.id===S.cur&&!set&&!scen}">${icon(x.turns.at(-1))}<span>${esc(x.title)}</span></button><button class="del" data-del="${x.id}" aria-label="Delete ${esc(x.title)}">${ic('x',1.5)}</button></div>`).join('');
+  $('title').textContent=set||scen||abt?'':c?c.title:'';
+  $('view').innerHTML=set?settingsHTML():scen?scenariosHTML():abt?aboutHTML():hero?`<h2 class="big">${S.kitchen?`See how every ${bird(4)} answer is cooked`:`See where every ${bird(4)} answer comes from`}</h2>`:`<div class="wrap">${c.turns.map((t,i)=>turnHTML(Object.assign(t,{n:i}),i,i===c.turns.length-1)).join('')}</div>`;
+  $('chats').innerHTML=S.chats.map(x=>`<div class="ch"><button data-chat="${x.id}" aria-current="${x.id===S.cur&&!set&&!scen&&!abt}">${icon(x.turns.at(-1))}<span>${esc(x.title)}</span></button><button class="del" data-del="${x.id}" aria-label="Delete ${esc(x.title)}">${ic('x',1.5)}</button></div>`).join('');
   $('setBtn').classList.toggle('on',set);
   $('scenBtn').classList.toggle('on',scen);
+  $('aboutBtn').classList.toggle('on',abt);
   const can=lt?.done&&key(r)!==lt.base&&!busy;
   $('tray').innerHTML=sm||can?`<span>${esc(cap(sm))||'Settings changed'}</span><button class="lk" data-edit>Change</button><span class="sp"></span>${can?'<button class="btn" data-editq>Edit question</button><button class="btn pri" data-repeat>Repeat question</button>':''}`:'';
   $('ask').placeholder=c?(sm?'Ask something new with these settings':'Ask a follow-up'):'Ask a political or medical question';
@@ -639,6 +648,7 @@ document.addEventListener('click',e=>{
   else if(b.id==='new'){fresh=rulesBlank();go(null);$('ask').focus()}
   else if(b.id==='setBtn')settings();
   else if(b.id==='scenBtn'){S.view='scenarios';$('app').classList.remove('son');draw();$('view').scrollTop=0}
+  else if(b.id==='aboutBtn'){S.view='about';$('app').classList.remove('son');draw();$('view').scrollTop=0}
   else if(d.scsrc){SCEN_SRC=d.scsrc;draw()}
   else if(d.back){const el=document.querySelectorAll('#view .turn')[at]?.querySelector(`.cite[data-cite="${d.back}"]`);if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.remove('cite-flash');void el.offsetWidth;el.classList.add('cite-flash')}}
   else if(d.swedit){const i=+d.swedit;SWAP_EDIT=SWAP_EDIT&&SWAP_EDIT.i===i?null:{i,idx:0};draw()}
